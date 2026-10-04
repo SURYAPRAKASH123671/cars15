@@ -39,3 +39,16 @@ jobs:
 
       - name: Test API
         run: mvn -f backend/pom.xml test
+
+  docker-compose:
+    runs-on: ubuntu-latest
+    env:
+      CARS15_MYSQL_ROOT_PASSWORD: ci-only-root-password
+      CARS15_DB_USERNAME: cars15_ci
+      CARS15_DB_PASSWORD: ci-only-app-password
+      CARS15_JWT_SECRET: ci-only-signing-key-with-more-than-32-characters
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate Compose configuration
+        run: docker compose config --quiet

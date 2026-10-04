@@ -1,104 +1,109 @@
-# Cars 15 - Luxury Car Inventory & Finance Platform
+# Cars 15 | Car Inventory and Finance Demo
 
-A full-stack luxury car marketplace built with **Next.js, React, TypeScript, Spring Boot, Spring Security, JWT, MySQL, and Docker**. Cars 15 presents premium vehicle listings with advanced filtering, comparison, wishlist, buyer profile, test-drive booking, admin analytics, finance tools, and a production-style REST API.
+A full-stack portfolio application for browsing a seeded car catalogue, comparing listings, and trying booking and finance flows. The web client uses Next.js/React and TypeScript; the API is a separate Spring Boot service.
 
-## Live Demo
+**Frontend preview:** [cars15.vercel.app](https://cars15.vercel.app/)
 
-[cars15.vercel.app](https://cars15.vercel.app/)
+> The public URL is a frontend demo. When the backend is unavailable, the interface uses local demo state for login and selected workflows. This does not represent a deployed or production backend. The complete API and MySQL stack can be run locally.
 
 ## Features
 
-- Responsive inventory browsing for desktop and mobile.
-- Multi-field search, filtering, sorting, and compare up to 3 cars.
-- Wishlist persistence and recently viewed vehicle tracking with local storage.
-- JWT-ready buyer/admin authentication and profile workspace.
-- Vehicle detail pages with image gallery, specification sheet printing, sharing, and enquiry actions.
-- Test-drive booking flow with instant confirmation feedback.
-- Booking status management and price alert tracking in the admin dashboard.
-- Advanced EMI calculator with down payment, interest, tenure, salary-based eligibility, insurance, maintenance, and ownership estimate.
-- Admin analytics dashboard for total cars, bookings, users, inventory views, most viewed cars, brand demand, and average listed price.
-- Spring Boot REST API for cars, auth, bookings, wishlist, price alerts, and admin operations.
-- H2 local development profile with MySQL-ready environment configuration.
-- Docker Compose setup for frontend, backend, and MySQL.
-- Contact and about pages for dealership-style presentation.
-- WhatsApp contact entry point for quick enquiries.
+- Search, filter, sort, and compare vehicle listings.
+- Wishlist and recently viewed items stored in browser local storage.
+- Vehicle detail pages, test-drive booking, price alerts, and finance calculations.
+- Spring Boot REST endpoints for cars, authentication, bookings, wishlists, alerts, and administration.
+- MySQL persistence with an H2 local default, JWT, BCrypt, and role checks.
 
-## Tech Stack
+The inventory and activity counts are seeded demonstration data, not real dealer inventory or business metrics.
 
-| Area | Technology |
-| --- | --- |
-| Frontend | Next.js 14, React, TypeScript |
-| Styling | Tailwind CSS |
-| UI | Framer Motion, Lucide React |
-| API | Spring Boot 3, Spring Web, Spring Validation |
-| Security | Spring Security, JWT, BCrypt, role-based access |
-| Data | Spring Data JPA, H2, MySQL |
+## Architecture
+
+```text
+Next.js / React client -> Spring Boot REST API -> Spring Data JPA -> MySQL
+          |                      |
+          +-> local demo state   +-> JWT / role checks
+```
+
+## Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js 14, React, TypeScript, Tailwind CSS |
+| Backend | Java 17, Spring Boot 3, Spring MVC, Spring Security |
+| Data | MySQL, H2, Spring Data JPA |
 | Testing | Spring Boot Test, MockMvc |
-| DevOps | Docker, Docker Compose, GitHub Actions |
-| Deployment | Vercel |
+| Delivery | Docker, Docker Compose, GitHub Actions, Vercel frontend preview |
 
-## Run Locally
+## Run locally
 
-Frontend:
+### Frontend only
 
-```bash
-npm install
+```powershell
+npm ci
 npm run dev
 ```
 
-Backend:
+Open `http://localhost:3000`. The frontend can use local demo state when the API cannot be reached.
 
-```bash
+### Backend with H2
+
+```powershell
 cd backend
 mvn spring-boot:run
 ```
 
-Default backend accounts:
+The backend defaults to an in-memory H2 database. Set a `JWT_SECRET` through the environment for local API testing. The H2 console is available at `/h2-console` in local development only.
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Admin | admin@cars15.local | admin123 |
-| Buyer | buyer@cars15.local | buyer123 |
+### Full stack with Docker Compose
 
-Build and test:
+```powershell
+Copy-Item .env.example .env
+# Edit .env and replace local-only values.
+docker compose up --build
+```
 
-```bash
+- Frontend: `http://localhost:3000`
+- Backend: `http://localhost:8080`
+- MySQL: `localhost:3307`
+
+The values in `.env.example` are for isolated local use. Never reuse them in a shared or public environment. The seeded login data is also local demo data; do not expose it as production credentials.
+
+## Verification
+
+```powershell
+npm ci
 npm run build
 mvn -f backend/pom.xml test
 ```
 
-Run the full stack with Docker Compose:
+GitHub Actions builds the frontend and runs the backend test suite.
 
-```bash
-docker compose up --build
-```
+## API examples
 
-Frontend: `http://localhost:3000`  
-Backend: `http://localhost:8080`
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/api/auth/register` | Register a buyer account |
+| `POST` | `/api/auth/login` | Authenticate and receive a JWT |
+| `GET` | `/api/cars` | Browse seeded inventory |
+| `GET` | `/api/cars/{id}` | Read a listing |
+| `POST` | `/api/bookings` | Request a test drive |
+| `GET` | `/api/bookings/me` | Read the authenticated user's bookings |
+| `POST` | `/api/alerts` | Create a price alert |
 
-## API Highlights
+## Troubleshooting
 
-- `POST /api/auth/register` - create a buyer account.
-- `POST /api/auth/login` - receive a JWT token.
-- `GET /api/cars` and `GET /api/cars/{id}` - browse seeded luxury inventory.
-- `POST /api/bookings` - request a test drive.
-- `GET /api/bookings/me` - view authenticated buyer bookings.
-- `POST /api/alerts` - create price-drop alerts.
-- `GET /api/admin/bookings` - manage booking pipeline as admin.
-- `GET /api/analytics` - view inventory and demand metrics.
+- If port `3000`, `8080`, or `3307` is occupied, stop the conflicting process or adjust the matching Compose port mapping.
+- If Docker reports missing variables, copy `.env.example` to `.env` and set the local values.
+- If a login or booking falls back to demo behavior in the public frontend, the API is unavailable; run the backend or full Compose stack to inspect the API path.
+- Keep the H2 console enabled only for local development.
 
-## Project Structure
+## Project structure
 
 ```text
-app/            App Router pages and lightweight route handlers
-backend/        Spring Boot REST API, security, data, and tests
-components/     Reusable UI components
-data/           Vehicle data used by the frontend demo
-lib/            Local demo persistence helpers
-types/          TypeScript models
+app/          Next.js pages and route handlers
+backend/      Spring Boot API, persistence, security, and tests
+components/   Reusable React interface components
+data/         Seeded frontend demo data
+lib/          API client and local demo storage
+types/        TypeScript data types
 ```
-
-## Author
-
-Surya Prakash K S  
-[GitHub](https://github.com/SURYAPRAKASH123671) · [LinkedIn](https://www.linkedin.com/in/surya-prakash-k-s-25b177242)
